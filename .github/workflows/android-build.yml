@@ -44,7 +44,7 @@ jobs:
           source = path.read_text()
           dependency = 'implementation("com.google.mlkit:text-recognition:16.0.1")'
           if dependency not in source:
-              source, count = re.subn(r'(dependencies\\s*\\{)', r'\\1\\n    ' + dependency, source, count=1)
+              source, count = re.subn(r'(dependencies\s*\{)', r'\1\n    ' + dependency, source, count=1)
               if count != 1:
                   raise SystemExit("Could not locate dependencies block in app/build.gradle.kts")
               path.write_text(source)
