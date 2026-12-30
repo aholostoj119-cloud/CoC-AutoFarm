@@ -34,6 +34,12 @@ jobs:
           fi
           echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
+      - name: Fix Kotlin EditText single-line call
+        run: |
+          SOURCE="$PROJECT_DIR/app/src/main/java/com/example/cocautofarm/MainActivity.kt"
+          sed -i 's/singleLine=true/setSingleLine(true)/' "$SOURCE"
+          grep -n 'setSingleLine' "$SOURCE"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
