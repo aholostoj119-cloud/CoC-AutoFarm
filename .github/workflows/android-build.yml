@@ -34,6 +34,23 @@ jobs:
           fi
           echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
+      - name: Install OCR-only screen text analyzer
+        run: |
+          mkdir -p "$PROJECT_DIR/app/src/main/java/com/example/cocautofarm"
+          cp "$GITHUB_WORKSPACE/modules/ScreenTextAnalyzer.kt" "$PROJECT_DIR/app/src/main/java/com/example/cocautofarm/ScreenTextAnalyzer.kt"
+          python3 - "$PROJECT_DIR/app/build.gradle.kts" <<'PY'
+          import pathlib, re, sys
+          path = pathlib.Path(sys.argv[1])
+          source = path.read_text()
+          dependency = 'implementation("com.google.mlkit:text-recognition:16.0.1")'
+          if dependency not in source:
+              source, count = re.subn(r'(dependencies\\s*\\{)', r'\\1\\n    ' + dependency, source, count=1)
+              if count != 1:
+                  raise SystemExit("Could not locate dependencies block in app/build.gradle.kts")
+              path.write_text(source)
+          print("ML Kit text recognition dependency configured")
+          PY
+
       - name: Fix Kotlin EditText single-line call
         run: |
           SOURCE="$PROJECT_DIR/app/src/main/java/com/example/cocautofarm/MainActivity.kt"
