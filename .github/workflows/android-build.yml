@@ -48,11 +48,11 @@ jobs:
           source = path.read_text()
           dependency = 'implementation("com.google.mlkit:text-recognition:16.0.1")'
           if "com.google.mlkit:text-recognition" not in source:
-              match = re.search(r"(?m)^\\s*dependencies\\s*\\{", source)
+              match = re.search(r"(?m)^\s*dependencies\s*\{", source)
               if not match:
                   raise SystemExit(f"Could not locate dependencies block in {path}")
               insert_at = match.end()
-              source = source[:insert_at] + "\\n    " + dependency + source[insert_at:]
+              source = source[:insert_at] + "\n    " + dependency + source[insert_at:]
               path.write_text(source)
           print(f"ML Kit text recognition dependency configured in {path.name}")
           PY
