@@ -94,7 +94,9 @@ jobs:
           echo "===== AndroidManifest.xml ====="
           cat "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
           echo "===== App source files ====="
-          find "$PROJECT_DIR/app/src/main" -maxdepth 4 -type f
+          find "$PROJECT_DIR/app/src/main" -type f
+          echo "===== OverlayService.kt ====="
+          find "$PROJECT_DIR/app/src/main/java" -name 'OverlayService.kt' -exec cat {} \;
 
       - name: Build debug APK
         run: gradle -I "$GITHUB_WORKSPACE/jvm17.init.gradle" -p "$PROJECT_DIR" assembleDebug
