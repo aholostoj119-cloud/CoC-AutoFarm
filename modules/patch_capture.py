@@ -13,11 +13,18 @@ if "SCREEN_CAPTURE_REQUEST" not in source:
     )
     source = source.replace(
         '    private var currentTab = "Фарм"',
-        '    private var currentTab = "Фарм"\n    private val SCREEN_CAPTURE_REQUEST = 4107',
+        '    private var currentTab = "Фарм"\n    private val SCREEN_CAPTURE_REQUEST = 4107
+    private val NOTIFICATION_PERMISSION_REQUEST = 4108',
         1,
     )
     anchor = '        action("Открыть плавающую панель") {'
     insertion = '''        action("Включить распознавание экрана (OCR)") {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), NOTIFICATION_PERMISSION_REQUEST)
+                toast("Разреши уведомления, затем снова нажми включить OCR")
+                return@action
+            }
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             startActivityForResult(manager.createScreenCaptureIntent(), SCREEN_CAPTURE_REQUEST)
         }
@@ -51,6 +58,14 @@ if "SCREEN_CAPTURE_REQUEST" not in source:
 
 manifest = root / "AndroidManifest.xml"
 xml = manifest.read_text()
+if "android.permission.POST_NOTIFICATIONS" not in xml:
+    xml = xml.replace(
+        '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
+        '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n'
+        '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+        1,
+    )
+
 if "FOREGROUND_SERVICE_MEDIA_PROJECTION" not in xml:
     xml = xml.replace(
         '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
